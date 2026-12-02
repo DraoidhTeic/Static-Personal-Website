@@ -1,0 +1,777 @@
+/* ------------------------------------------------------------------
+   DESIGN TOKENS
+   Everything color/spacing/typography related lives here as CSS
+   variables. Change a value here and it cascades everywhere.
+
+   Two themes live below: a default (light) and a dark variant.
+   The dark variant activates when <html data-theme="dark"> is set,
+   which our JS toggles when the user clicks the theme button.
+   ------------------------------------------------------------------ */
+:root {
+  /* --- LIGHT THEME (default) --- */
+  --bg: #f4efe6;            /* warm off-white, like aged paper */
+  --ink: #1a1814;           /* deep ink, softer than pure black */
+  --ink-soft: #4a463e;      /* secondary text */
+  --rule: #d9d1c1;          /* hairline dividers */
+  --accent: #c2410c;        /* burnt orange — the one sharp color */
+  --card: #ebe4d6;          /* slightly recessed surface */
+  --nav-bg: rgba(244, 239, 230, 0.85); /* translucent nav background */
+  --wallpaper: url("images/wallpaper.svg"); /* path relative to this stylesheet */
+
+  /* Noise texture as a variable so we can swap it per theme.
+     This is the dark-ink version for light backgrounds. */
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0.04 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --max-width: 72rem;       /* roughly 1152px — caps content width on large screens */
+  --gutter: clamp(1.25rem, 4vw, 2.5rem); /* responsive side padding */
+}
+
+/* --- DARK THEME ---
+   Same variable names, different values. Whenever <html> has the
+   attribute data-theme="dark", these win because they appear later
+   AND have a more specific selector. */
+[data-theme="dark"] {
+  --bg: #14110d;            /* near-black with a warm tint */
+  --ink: #f0ebe0;           /* warm off-white text */
+  --ink-soft: #a8a195;      /* softer secondary text */
+  --rule: #2e2a23;          /* subtle dividers */
+  --accent: #f97316;        /* brighter orange — pops on dark */
+  --card: #1f1b15;          /* slightly raised surface */
+  --nav-bg: rgba(20, 17, 13, 0.85);
+
+  /* Lighter noise so it shows against the dark background */
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.95 0 0 0 0 0.88 0 0 0 0.03 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ------------------------------------------------------------------
+   RESET & BASE
+   Strip browser defaults so we start from a known state.
+   ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; } /* makes anchor links glide instead of jump */
+
+body {
+  isolation: isolate; /* keep the wallpaper above the base color but behind content */
+  font-family: var(--font-display);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  font-size: 1.0625rem; /* 17px base — slightly larger than default for readability */
+  -webkit-font-smoothing: antialiased;
+  /* Subtle paper-grain texture. Now referencing the --noise variable
+     so it can change between themes. */
+  background-image: var(--noise);
+  /* Smoothly fade between themes instead of snapping. */
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Only the wallpaper fades; text, cards, and form controls stay opaque. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wallpaper) center / cover no-repeat;
+  opacity: 0.75;
+}
+
+a { color: inherit; text-decoration: none; }
+
+img { max-width: 100%; display: block; }
+
+/* ------------------------------------------------------------------
+   LAYOUT PRIMITIVES
+   ------------------------------------------------------------------ */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* Vertical rhythm — every section gets generous breathing room.
+   clamp() means: min 4rem, scale with viewport, max 8rem. */
+section { padding: clamp(4rem, 10vw, 8rem) 0; }
+
+/* ------------------------------------------------------------------
+   NAVIGATION
+   Fixed at the top, becomes opaque on scroll (handled by JS).
+   ------------------------------------------------------------------ */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 1.25rem var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.3s ease, backdrop-filter 0.3s ease;
+}
+.nav.scrolled {
+  background: var(--nav-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); /* Safari */
+  border-bottom: 1px solid var(--rule);
+}
+.nav__brand {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+}
+.nav__links {
+  display: flex;
+  gap: 1.75rem;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.nav__links a {
+  position: relative;
+  padding: 0.25rem 0;
+}
+/* Underline that slides in on hover — built with a pseudo-element so we
+   don't need extra HTML. */
+.nav__links a::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.nav__links a:hover::after { transform: scaleX(1); }
+
+/* Hide nav links on mobile, show a menu button instead.
+   Kept simple here — you can wire up a mobile menu when you're ready. */
+@media (max-width: 640px) {
+  .nav__links { display: none; }
+}
+
+/* ------------------------------------------------------------------
+   HERO
+   The first thing visitors see. Keep it punchy and personal.
+   ------------------------------------------------------------------ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 6rem; /* clear the fixed nav */
+}
+.hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.05em;
+}
+.hero__eyebrow::before {
+  content: "→ ";
+}
+.hero__title {
+  font-family: var(--font-display);
+  /* clamp() for fluid typography: shrinks on mobile, grows on desktop */
+  font-size: clamp(2.75rem, 9vw, 6.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+  /* Fraunces has an "opsz" axis — at large sizes, characters get more dramatic */
+  font-variation-settings: "opsz" 144;
+}
+/* Italic emphasis in the title — Fraunces has a beautiful italic */
+.hero__title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero__lede {
+  max-width: 38rem;
+  font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+  color: var(--ink-soft);
+  margin-bottom: 2.5rem;
+}
+.hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  padding: 0.875rem 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  width: fit-content;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hero__cta:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.hero__cta .arrow {
+  transition: transform 0.2s ease;
+}
+.hero__cta:hover .arrow { transform: translateX(3px); }
+
+/* ------------------------------------------------------------------
+   SECTION HEADINGS — consistent style across About / Work / Contact
+   ------------------------------------------------------------------ */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.section-label::before {
+  content: "";
+  width: 1.5rem;
+  height: 1px;
+  background: var(--accent);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  margin-bottom: 3rem;
+  max-width: 30rem;
+}
+
+/* ------------------------------------------------------------------
+   ABOUT
+   Two-column on desktop: bio on the left, skills/facts on the right.
+   Stacks on mobile.
+   ------------------------------------------------------------------ */
+.about__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+}
+@media (min-width: 768px) {
+  .about__grid { grid-template-columns: 1.4fr 1fr; gap: 4rem; }
+}
+.about__bio p {
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+  margin-bottom: 1.25rem;
+  max-width: 36rem;
+}
+.about__bio p:last-child { margin-bottom: 0; }
+
+.skills {
+  border-top: 1px solid var(--rule);
+  padding-top: 1.5rem;
+}
+.skills__heading {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 1rem;
+}
+.skills__list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+.skills__list li {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------------
+   PROJECTS / WORK
+   Each project is a card. Hover lifts it slightly.
+   ------------------------------------------------------------------ */
+.projects {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  .projects { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+
+.project {
+  background: var(--card);
+  padding: 2rem;
+  border: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.project:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -8px rgba(26, 24, 20, 0.15);
+}
+.project__number {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+.project__title {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.75rem;
+}
+.project__desc {
+  color: var(--ink-soft);
+  margin-bottom: 1.5rem;
+  flex: 1; /* pushes the meta row to the bottom */
+}
+.project__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.project__stack {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.project__links {
+  display: flex;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.project__links a {
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.project__links a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ------------------------------------------------------------------
+   CONTACT
+   Big, friendly, hard to miss.
+   ------------------------------------------------------------------ */
+.contact {
+  text-align: center;
+}
+.contact__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+}
+.contact__title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.contact__email {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 3rem;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.contact__email:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.contact__socials {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+/* ------------------------------------------------------------------
+   FOOTER
+   ------------------------------------------------------------------ */
+.footer {
+  padding: 2rem var(--gutter);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------------
+   IMAGES
+   ------------------------------------------------------------------ */
+
+/* Profile photo in the About section.
+   Square source image displayed as a circle. */
+.about__photo {
+  width: 8rem;
+  height: 8rem;
+  border-radius: 999px;     /* makes it a circle */
+  object-fit: cover;        /* crops nicely if the source isn't square */
+  margin-bottom: 1.75rem;
+  border: 1px solid var(--rule);
+  /* A small shadow for a touch of depth that adapts to the theme. */
+  box-shadow: 0 4px 16px -8px rgba(0, 0, 0, 0.15);
+}
+
+/* Project screenshot at the top of each card.
+   Uses negative margins to break out of the card's 2rem padding
+   so the image touches the card's edges. */
+.project__image {
+  display: block;
+  width: calc(100% + 4rem);          /* card width + the 2rem padding on each side */
+  margin: -2rem -2rem 1.5rem -2rem;  /* pull back to the card edges */
+  aspect-ratio: 16 / 10;             /* consistent shape across all cards */
+  object-fit: cover;                 /* crop to fit, don't squash */
+  background: var(--bg);             /* shows briefly while image loads */
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ------------------------------------------------------------------
+   THEME TOGGLE BUTTON
+   A small circular button in the nav that switches between themes.
+   Inside it, two icons (sun + moon) cross-fade — only the relevant
+   one is visible at a time, controlled by the data-theme attribute.
+   ------------------------------------------------------------------ */
+.theme-toggle {
+  /* Reset default button styles */
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 999px; /* perfect circle */
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+  /* Center the icon inside */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Position relative so the icons inside can absolutely stack */
+  position: relative;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: rotate(15deg);
+}
+.theme-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  /* Stack both icons in the same spot so we can fade between them */
+  position: absolute;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* In LIGHT mode, show the moon (the action: "switch to dark") */
+.theme-toggle .icon-moon { opacity: 1; transform: rotate(0); }
+.theme-toggle .icon-sun  { opacity: 0; transform: rotate(-90deg); }
+
+/* In DARK mode, show the sun (the action: "switch to light") */
+[data-theme="dark"] .theme-toggle .icon-moon { opacity: 0; transform: rotate(90deg); }
+[data-theme="dark"] .theme-toggle .icon-sun  { opacity: 1; transform: rotate(0); }
+
+/* Adjust nav layout so the toggle sits beside the links */
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Active nav link — when we're on the page it points to.
+   The underline is rendered "on" instead of sliding in on hover. */
+.nav__links a.is-active::after {
+  transform: scaleX(1);
+}
+
+/* ------------------------------------------------------------------
+   CONTACT PAGE
+   Two-column layout: intro on the left, form on the right.
+   ------------------------------------------------------------------ */
+.contact-page {
+  /* Push content below the fixed nav. */
+  padding-top: clamp(7rem, 14vw, 10rem);
+  padding-bottom: clamp(4rem, 10vw, 8rem);
+  min-height: 100vh;
+}
+.contact-page__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+}
+@media (min-width: 880px) {
+  .contact-page__grid {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 5rem;
+  }
+}
+
+.contact-page__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+  margin-top: 1rem;
+}
+.contact-page__title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.contact-page__lede {
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+  margin-bottom: 1.25rem;
+  max-width: 30rem;
+}
+.contact-page__direct {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+.contact-page__direct-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  margin-bottom: 1rem;
+}
+.contact-page__email {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 1.5rem;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.contact-page__email:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.contact-page__socials {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.contact-page__socials a {
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.contact-page__socials a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ------------------------------------------------------------------
+   FORM
+   ------------------------------------------------------------------ */
+.form {
+  background: var(--card);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--rule);
+}
+.form__row {
+  margin-bottom: 1.5rem;
+}
+.form__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+}
+.form__input {
+  /* Reset browser defaults — inputs come with their own font and colors. */
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  padding: 0.75rem 1rem;
+  width: 100%;
+  /* Match the rest of the site's sharp-edged feel. */
+  border-radius: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.form__input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+.form__input:focus {
+  /* Remove the default browser focus ring and provide a clearer one. */
+  outline: none;
+  border-color: var(--accent);
+  /* Soft glow around the focused input. */
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.15);
+}
+.form__textarea {
+  resize: vertical;          /* let users grow it, but not sideways */
+  min-height: 8rem;
+  font-family: var(--font-display);
+  line-height: 1.5;
+}
+.form__select {
+  /* The default <select> arrow is browser-specific and ugly.
+     Hide it and draw our own chevron with a background SVG. */
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%234a463e' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+
+/* Validation styles — applied by JS when a field fails validation. */
+.form__input.is-invalid {
+  border-color: #b91c1c;
+}
+.form__input.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15);
+}
+.form__error {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #b91c1c;
+  min-height: 1rem;        /* reserve space so layout doesn't jump when error appears */
+  margin-top: 0.375rem;
+}
+[data-theme="dark"] .form__error,
+[data-theme="dark"] .form__input.is-invalid {
+  /* Brighter red for dark backgrounds. */
+  color: #fca5a5;
+}
+[data-theme="dark"] .form__input.is-invalid {
+  border-color: #ef4444;
+}
+
+.form__submit {
+  /* Same look as the hero CTA — consistent button style across the site. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  padding: 0.875rem 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.form__submit:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.form__submit:disabled {
+  /* When mid-submit, dim the button so it's clear it's working. */
+  opacity: 0.5;
+  cursor: wait;
+  transform: none;
+  box-shadow: none;
+}
+.form__submit .arrow {
+  transition: transform 0.2s ease;
+}
+.form__submit:hover:not(:disabled) .arrow { transform: translateX(3px); }
+
+.form__success {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------------
+   CONTACT CTA (on homepage)
+   The simpler version that links to the full form.
+   ------------------------------------------------------------------ */
+.contact__lede {
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+  max-width: 32rem;
+  margin: 0 auto 2rem;
+}
+.contact__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  padding: 0.875rem 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  margin-bottom: 3rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.contact__cta:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.contact__cta .arrow {
+  transition: transform 0.2s ease;
+}
+.contact__cta:hover .arrow { transform: translateX(3px); }
+
+/* ------------------------------------------------------------------
+   SCROLL REVEAL ANIMATIONS
+   Elements start invisible and fade up when they scroll into view.
+   JS adds the .is-visible class via IntersectionObserver.
+   ------------------------------------------------------------------ */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Respect users who prefer reduced motion (accessibility). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}

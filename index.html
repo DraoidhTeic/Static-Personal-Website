@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- SEO: shows up in search results and social media previews. Customize these. -->
+  <title>Robert's Portfolio</title>
+  <meta name="description" content="Portfolio of [Your Name], a developer building things on the web." />
+
+  <!-- Favicons. Multiple sizes for different contexts:
+       - The plain 'icon' is the browser tab icon
+       - The 32x32 version is preferred on most modern displays
+       - The apple-touch-icon shows up when iOS users save your site to their home screen -->
+  <link rel="icon" type="image/png" href="images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+
+  <!-- Theme color: changes the browser UI color on mobile (Chrome's address bar). -->
+  <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+
+  <!-- Fonts. Fraunces is a distinctive serif with character; JetBrains Mono is a developer-friendly monospace. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Our own stylesheet. The browser fetches this file and applies it to the page.
+       The path is relative to this HTML file — both files are in the same folder. -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Our JavaScript file.
+       'defer' tells the browser: download this in the background while parsing
+       HTML, then run it after the HTML is fully parsed. This means we don't
+       have to put the <script> tag at the bottom of <body> anymore — it stays
+       neatly in <head> but still runs at the right time. -->
+  <script src="script.js" defer></script>
+
+  <!-- THEME BOOTSTRAP — this MUST run before anything renders.
+       It's intentionally inline (not deferred) and intentionally tiny.
+       Without this, the page would flash in the wrong theme for a fraction
+       of a second before our deferred JS got a chance to fix it.
+       It reads a saved preference (or system setting) and sets the
+       data-theme attribute on <html> immediately. -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      // Use saved preference if it exists, otherwise follow the system setting.
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ====================================================================
+       NAVIGATION
+       ==================================================================== -->
+  <nav class="nav" id="nav">
+    <a href="index.html" class="nav__brand">Systems Wizard</a>
+    <div class="nav__right">
+      <ul class="nav__links">
+        <li><a href="#about">about</a></li>
+        <li><a href="#work">work</a></li>
+        <li><a href="#Home Lab">Home Lab</a></li>
+      </ul>
+      <!-- Theme toggle button.
+           Contains two SVG icons; CSS shows only the relevant one.
+           aria-label tells screen readers what this button does.
+           aria-pressed reflects state for assistive tech.
+           Both icons get aria-hidden so they don't get read aloud. -->
+      <button
+        class="theme-toggle"
+        id="theme-toggle"
+        type="button"
+        aria-label="Toggle dark mode"
+        aria-pressed="false"
+      >
+        <!-- Moon icon — shown in light mode (means: "switch to dark") -->
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <!-- Sun icon — shown in dark mode (means: "switch to light") -->
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ====================================================================
+       HERO — the first impression
+       Customize the title and lede to introduce yourself.
+       ==================================================================== -->
+  <header class="hero">
+    <div class="container">
+      <p class="hero__eyebrow">Available for work</p>
+      <h1 class="hero__title">
+        Hi, I'm Robert Crowder.<br>
+        I'm a technology <em>enthusiast</em><br>
+        who loves to tinker, learn, and share what I discover<br>
+      </h1>
+      <p class="hero__lede">
+        Aspiring systems wizard focused on understanding,<br>
+        updating, and securing the systems we need to make<br>
+        the world better.
+      </p>
+      <a href="#work" class="hero__cta">
+        See my work
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       ABOUT
+       ==================================================================== -->
+  <section id="about">
+    <div class="container">
+      <p class="section-label reveal">About</p>
+      <h2 class="section-title reveal">A bit about me, in three short paragraphs.</h2>
+
+      <div class="about__grid">
+        <div class="about__bio reveal">
+          <!-- Profile photo. The alt text describes the image for screen readers
+               and shows if the image fails to load. Don't write "image of..." —
+               assistive tech already announces it as an image. -->
+          <img src="images/profile.jpg"
+               alt="Portrait of Your Name"
+               class="about__photo"
+               width="600"
+               height="600">
+          <p>
+            I'm a passionate and self-taught developer; who has been fortunate enough to work with some incredibly brilliant people. 
+            I got into computers and development because I have always loved technology and understanding how things work together. 
+            I got my start by building systems from the old recycled computers my parents used to bring home and giving them to friends and       
+            families who needed them.
+          </p>
+          <p>
+            I'm incredibly comfortable across just about any type of system; from Windows to unix, Android & IOS, there has not been a
+	    system yet that I have not enjoyed working / learning on or about. While I have a wide breath of knowledge when it comes to
+            systems and and the hardware that runs them, I pride myself in being able to pick up any software I am working with; From IT
+	    start-ups, banks, to energy companies I have worked on an incredibly wide array of software.
+          </p>
+          <p>
+            When I'm not working, you'll find me in my Home Lab, learning and playing with new systems, software and open source projects.
+            When I am not consumed with tech projects I love Hiking and exploring new places, My Wife and I try and do one new thing every
+	    Month, wether it's visiting a New city and def trying new foods!
+            Lastly, I love rabit-holing on just new science articles; anything from new species to new renewable energy!
+          </p>
+        </div>
+
+        <aside class="reveal">
+          <div class="skills">
+            <p class="skills__heading">Skills</p>
+            <ul class="skills__list">
+              <li>Azure</li>
+              <li>AWS</li>
+              <li>Cloud Computing</li>
+              <li>Cloud Infrastructure</li>
+              <li>Physical Infrastructure</li>
+              <li>Networking</li>
+              <li>Cybersecurity</li>
+              <li>Shell Scripting</li>
+              <li>Python</li>
+              <li>SQL</li>
+              <li>Automation</li>
+              <li>Intune</li>
+	      <li>JAMF</li>
+	      <li>HTML</li>
+              <li>CSS</li>
+              <li>JavaScript</li>
+              <li>Git</li>
+
+	    </ul>
+          </div>
+          <div class="skills">
+            <p class="skills__heading">Compliance and Reporting</p>
+            <ul class="skills__list">
+              <li>ITIL</li>
+              <li>ITSM</li>
+              <li>SOC 2</li>
+              <li>HIPPA</li>
+	      <li>ISO 27001</li>
+              <li>FDIC</li>
+               
+            </ul>
+          </div>
+          <div class="skills">
+            <p class="skills__heading">Certificates</p>
+            <ul class="skills__list">
+              <li>A+</li>
+              <li>Security+</li>
+              <li>Network+</li>
+              
+	    </ul>
+          </div>
+          <div class="skills">
+            <p class="skills__heading">Certificates Pending</p>
+            <ul class="skills__list">
+              <li>CCSP</li>
+              <li>CISSP</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       WORK / PROJECTS
+       Duplicate a <article class="project"> block for each project.
+       ==================================================================== -->
+  <section id="work">
+  <div class="container">
+    <span class="section-label reveal">Major Projects</span>
+    <h2 class="section-title reveal">Projects I have completed.</h2>
+
+  <div class="work__copy">
+  <div class="reveal">
+    <h3>Operations Application Specialist | 2024–Present</h3>
+    <p>
+      I manage the surface equipment inventory for shale and tight oil and gas
+      operations in the Rockies. It covers about 100,000 assets, including more
+      than 40,000 pieces of equipment. Teams used to enter the same change in
+      more than ten systems. I built a pilot portal where they could add,
+      change, or retire a record once. Inventory accuracy rose from 80% to 95%,
+      and teams gained an audit trail they could use to reconcile discrepancies.
+    </p>
+    <p>
+      I audited three inventory systems and combined their records into one
+      regional inventory. I work with finance to verify those records for annual
+      property tax filings and audits, and I wrote Python scripts that turn
+      large workbooks into weekly and quarterly reports. I also design how
+      legacy applications, workflows, and depreciation schedules will move to a
+      new enterprise resource planning system.
+    </p>
+    <br>
+  </div>
+  <hr>
+  <div class="reveal">
+    <br>
+    <h3>Senior Systems Administrator and Security Officer | 2022–2024</h3>
+    <p>
+      I managed more than 40 banking applications and device management portals.
+      Bringing work back in-house from a managed service provider reduced
+      monthly operating expenses by 45%. In a separate project, I led the move
+      from on-premises virtual desktops to the cloud. I hardened the
+      applications and reduced the virtual machine resources they needed,
+      cutting cloud costs by more than 60%.
+    </p>
+    <p>
+      I rolled out single sign-on, designed a software-defined network
+      connecting locations across multiple states, and set up centralized device
+      management. I automated file handling, shared mailbox responses, and
+      reporting. My security work included patching known vulnerabilities,
+      coordinating hardware upgrades with data centers, and managing email
+      authentication to prevent domain spoofing. I also ran monthly phishing
+      simulations and trained employees to recognize suspicious messages.
+    </p>
+    <br>
+  </div>
+  <hr>
+  <div class="reveal">
+    <br>
+    <h3>Production Manager and Systems Administrator | 2019–2022</h3>
+    <p>
+      I sourced custom circuit boards, specialized components, and firmware for
+      content distribution systems. I checked each product’s bill of materials
+      and worked with vendors to negotiate pricing and catch supply or
+      compatibility problems before the next production run. I also monitored a
+      fleet of 400 servers for capacity limits and performance bottlenecks and
+      shared on-call coverage with teams around the world.
+    </p>
+    <p>
+      One of my projects was a workflow for repairing corrupted files in the
+      distribution system. It reduced downtime and helped avoid an estimated $2
+      million or more in costs per year. I worked with the development and
+      operations teams to automate software testing and deployment, and helped
+      design secure network connections with logging and reporting for
+      government clients. I also helped write data protection policies aligned
+      with GDPR and ISO 27001.
+    </p>
+  </div>
+</div>
+
+
+<!-- ====================================================================
+       Home Lab
+       Duplicate a <article class="project"> block for each project.
+       ==================================================================== -->
+  <section id="Home Lab">
+  <div class="container">
+    <span class="section-label reveal">My Home Lab</span>
+    <h2 class="section-title reveal">Projects I am Currently playing with at Home!</h2>
+
+  <div class="work__copy">
+  <div class="reveal">
+    <h3>Home self hosted DNS</h3>
+    <br>
+    <p>
+      I have set up several different types of DNS servers over the years from 
+      unbound-DNS to Pihole. This last year I moved my block lists and IP routing
+      rules to a authoritative and recursive DNS server called Technitium.
+      This is from my Home Lab.
+    </p>
+  <div class="lab-photos">
+  <img src="images/DNS-1.png" alt="DNS dashboard overview" loading="lazy">
+  <img src="images/DNS-2.png" alt="DNS query log" loading="lazy">
+</div>
+  </div>
+  <hr>
+  <div class="reveal">
+    <br>
+    <h3>Grafana Reporting</h3>
+    <br>
+    <p>
+      I have set up a whole enviorment auditing dashboard to track my local Home Lap
+      and all my cloud servers for monitoring usage aand loads. This attached image
+      is not from my Lab
+    </p>
+  <div class="lab-photos">
+  <img src="images/Grafana-example-1.png" alt="DNS dashboard overview" loading="lazy">
+  </div>
+  </div>
+  <hr>
+  <div class="reveal">
+    <br>
+    <h3>Whole Home Automated Backup</h3>
+    <br>
+    <p>
+      Across my 2 ProxMox servers and dozens of Docker containers I created a set of
+      cron job scripts that will kill the docker process back up the contents, and
+      then restart them. Below is a live server from my Home Lab
+    </p>
+  <div class="lab-photos">
+  <img src="images/duplicati-1.png" alt="DNS dashboard overview" loading="lazy">
+  </div>
+  </div>
+  <hr>
+  <div class="reveal">
+    <br>
+    <h3>Home firewall and VLAN segmented network</h3>
+    <br>
+    <p>
+      I recently decommissioned my pfSense firewall and migrated my firewall rules and VLANS
+      to a Unifi Cloud Gateway Max. 
+    </p>
+  </div>
+   <div class="lab-photos">
+  <img src="images/UCGX-1.png" alt="DNS dashboard overview" loading="lazy">
+  <img src="images/UCGX-2.png" alt="DNS query log" loading="lazy">
+</div>
+</div>
+<br>
+
+
+   <!-- ====================================================================
+       FOOTER
+       ==================================================================== -->
+  <footer class="footer">
+    <span>© 2026 Robert Crowder</span>
+    <span> Robert@Redworc.net </span>
+    <span>Built with HTML, CSS, JS, AWS &amp; Git</span>
+  </footer>
+
+</body>
+</html>

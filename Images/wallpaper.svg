@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <title>Copper traces</title>
+  <!-- Transparent drafting-paper artwork lets the site's theme show through. -->
+  <defs>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M29 32h6m-3-3v6" stroke="#98866d" stroke-opacity=".24"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <g stroke="#a6794c" stroke-opacity=".31" stroke-linejoin="round">
+    <path d="M1632 176h-224l-128 128v128l-128 128h-124"/>
+    <path d="M1632 192h-216l-120 120v128l-136 136h-68"/>
+    <path d="M1632 208h-208l-112 112v128l-144 144v120"/>
+    <path d="M1632 656h-128l-112 112v264m240-360h-120l-104 104v256"/>
+    <circle cx="1024" cy="560" r="4"/><circle cx="1088" cy="576" r="4"/>
+    <circle cx="1168" cy="716" r="4"/>
+    <path d="M-32 816H96l96 96h124m-348-80H88l96 96h68"/>
+    <circle cx="320" cy="912" r="4"/><circle cx="256" cy="928" r="4"/>
+  </g>
+</svg>
