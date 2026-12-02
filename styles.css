@@ -273,6 +273,12 @@ section { padding: clamp(4rem, 10vw, 8rem) 0; }
 }
 .about__bio p:last-child { margin-bottom: 0; }
 
+.work__copy p {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+}
+
 .skills {
   border-top: 1px solid var(--rule);
   padding-top: 1.5rem;
